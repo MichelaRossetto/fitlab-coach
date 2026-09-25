@@ -3487,15 +3487,9 @@ export default function DayPage() {
       ? []
       : SECTION_ORDER.filter(t => !existingTypes.includes(t));
 
-    // Helper: costruisce l'array di sezioni supportando più sezioni "workout"
-    const buildSections = (allSecs: WorkoutSection[]) => [
-      ...SECTION_ORDER.slice(0, -1) // warmup, strength, accessories, core
-        .map(type => allSecs.find((s: WorkoutSection) => s.section_type === type)!)
-        .filter(Boolean),
-      ...allSecs
-        .filter((s: WorkoutSection) => s.section_type === "workout")
-        .sort((a: WorkoutSection, b: WorkoutSection) => a.order_index - b.order_index),
-    ];
+    // Helper: costruisce l'array di sezioni in ordine per order_index, supportando più sezioni dello stesso tipo
+    const buildSections = (allSecs: WorkoutSection[]) =>
+      [...allSecs].sort((a: WorkoutSection, b: WorkoutSection) => a.order_index - b.order_index);
 
     if (missingSections.length > 0) {
       // Insert one by one so a single failure (e.g. ENUM mismatch for "core") doesn't block the others
@@ -3849,14 +3843,9 @@ export default function DayPage() {
       core: "Core Training", workout: "Workout",
     };
     const WKLABELS: Record<string, string> = { amrap: "AMRAP", emom: "EMOM", fortime: "FOR TIME", cardioliss: "CARDIO LISS" };
-    const filled = [
-      ...sectionOrder.slice(0, -1)
-        .map(t => sections.find(s => s.section_type === t))
-        .filter(s => s && (s.exercises?.length ?? 0) > 0),
-      ...sections
-        .filter(s => s.section_type === "workout" && (s.exercises?.length ?? 0) > 0)
-        .sort((a, b) => a.order_index - b.order_index),
-    ] as WorkoutSection[];
+    const filled = [...sections]
+      .sort((a, b) => a.order_index - b.order_index)
+      .filter(s => (s.exercises?.length ?? 0) > 0) as WorkoutSection[];
 
     const resolveMax = (exName: string): number | null => {
       const name = exName.trim().toLowerCase();
