@@ -1602,6 +1602,25 @@ export default function ClientPage() {
           onUpdateDateClick={() => setOpenAnagraficaRequest(n => n + 1)}
         />
 
+        {/* Banner chiusura studio */}
+        {isClientView && (() => {
+          const today = new Date(); today.setHours(0,0,0,0);
+          const closeDate = new Date("2026-10-05T00:00:00");
+          if (today > closeDate) return null;
+          return (
+            <div className="rounded-2xl px-4 py-3 flex items-center gap-3 bg-yellow-500/10 border border-yellow-400/40 dark:bg-yellow-500/15">
+              <div className="shrink-0 w-8 h-8 rounded-xl flex items-center justify-center bg-yellow-500/15">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#eab308" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              </div>
+              <p className="flex-1 text-sm font-medium text-yellow-600 dark:text-yellow-400">
+                Lo studio resterà chiuso lunedì 5 ottobre
+              </p>
+            </div>
+          );
+        })()}
+
         {/* Unified Profile Card */}
         <UnifiedProfileCard
           client={client}
