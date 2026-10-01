@@ -1615,7 +1615,7 @@ export default function ClientPage() {
                 </svg>
               </div>
               <p className="flex-1 text-sm font-medium text-yellow-600 dark:text-yellow-400">
-                Lo studio resterà chiuso lunedì 5 ottobre
+                Si avvisa la gentile clientela che lo studio resterà chiuso lunedì 5 ottobre per il Santo Patrono.
               </p>
             </div>
           );
