@@ -339,15 +339,14 @@ export async function POST() {
     return true;
   });
 
-  // 8. Cancella e re-inserisce solo gli eventi trovati
+  // 8. Cancella tutto il range e re-inserisce (evita duplicati da cron sovrapposti)
+  await adminSupabase
+    .from("pt_calendar_events")
+    .delete()
+    .gte("event_date", lookbackDate.toISOString().slice(0, 10))
+    .lte("event_date", endDate.toISOString().slice(0, 10));
+
   if (dedupedRows.length > 0) {
-    for (const r of dedupedRows) {
-      await adminSupabase
-        .from("pt_calendar_events")
-        .delete()
-        .eq("client_id", r.client_id)
-        .eq("event_date", r.event_date);
-    }
     const { error } = await adminSupabase
       .from("pt_calendar_events")
       .insert(dedupedRows);
