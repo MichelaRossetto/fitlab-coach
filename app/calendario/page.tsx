@@ -179,7 +179,8 @@ export default function CalendarioPage() {
       const { data: sibData } = await supabase
         .from("training_days")
         .select("day_number, week_id")
-        .in("week_id", weekIds);
+        .in("week_id", weekIds)
+        .not("day_date", "is", null);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       setSiblingDays((sibData ?? []).map((td: any) => ({
         client_id: weekClientMap[td.week_id],
