@@ -1533,11 +1533,13 @@ export default function ClientPage() {
             if (!dayDate || dayDate < today) continue;
 
             // Non mostrare sessioni PROIETTATE (senza day_date esplicita) in mesi senza training_month
+            // Eccezione: accetta anche settimane che sconfinano nel mese successivo (ultima settimana del mese)
             if (!day.day_date) {
               const projMonth = dayDate.getMonth() + 1;
               const projYear  = dayDate.getFullYear();
               const monthForDate = (m ?? []).find(mo => mo.year === projYear && mo.month_num === projMonth);
-              if (!monthForDate) continue;
+              const weekHasMonth = monthsMap.has(week.month_id);
+              if (!monthForDate && !weekHasMonth) continue;
             }
 
             if (!best || dayDate < best.date) {
