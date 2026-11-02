@@ -635,6 +635,11 @@ function UpcomingSessionsCard({ clientId, isClientView, clientName }: {
         const ws = new Date(week.date_start); ws.setHours(12, 0, 0, 0);
         ws.setDate(ws.getDate() + schedDays[day.day_number - 1]);
         dateStr = ws.toISOString().split("T")[0];
+      } else if (!dateStr && week.date_start && schedDays.length === 0) {
+        // Fallback: nessuno schedule configurato → usa weekStart + (day_number - 1)
+        const ws = new Date(week.date_start); ws.setHours(12, 0, 0, 0);
+        ws.setDate(ws.getDate() + (day.day_number - 1));
+        dateStr = ws.toISOString().split("T")[0];
       }
       // Orario: usa day_time esplicito; fallback all'orario abituale del giorno della settimana
       let dayTime: string | null = day.day_time ? day.day_time.slice(0, 5) : null;
@@ -1517,6 +1522,11 @@ export default function ClientPage() {
             } else if (scheduledDays.length > 0 && day.day_number <= scheduledDays.length) {
               dayDate = new Date(weekStart);
               dayDate.setDate(dayDate.getDate() + scheduledDays[day.day_number - 1]);
+              dayDate.setHours(0, 0, 0, 0);
+            } else if (scheduledDays.length === 0 && week.date_start) {
+              // Fallback: nessuno schedule configurato → usa weekStart + (day_number - 1)
+              dayDate = new Date(weekStart);
+              dayDate.setDate(dayDate.getDate() + (day.day_number - 1));
               dayDate.setHours(0, 0, 0, 0);
             }
 
