@@ -259,7 +259,9 @@ export default function WeekPage() {
       if (!t || t === "-") return "";
       // Percentuale → mostra % + stima KG se max disponibile
       if (t.includes("%")) {
-        const pct = parseFloat(t);
+        const pct = parseFloat(t.replace(",", "."));
+        // Back-off negativi (es. "-8%"): nessun kg calcolato
+        if (!isNaN(pct) && pct <= 0) return t;
         const max = isNaN(pct) ? null : resolveMax(exName);
         if (max != null) {
           const kg = Math.round((pct / 100) * max * 2) / 2;

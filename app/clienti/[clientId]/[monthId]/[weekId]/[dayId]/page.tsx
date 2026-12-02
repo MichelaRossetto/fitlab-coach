@@ -2127,6 +2127,12 @@ function ExerciseFields({
 type LoadMode = "pct" | "rpe" | "kg";
 const PCT_OPTIONS = ["55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "105%"];
 const RPE_OPTIONS = ["1","2","3","4","5","6","7","8","9","10"].map(n => `RPE ${n}`);
+// Se il carico salvato non è tra le opzioni fisse (es. "72.5%", "77,5%"), lo aggiunge al menu
+// così la modifica mostra il valore reale invece del primo della lista.
+function pctOptionsFor(current: string): string[] {
+  if (!current || PCT_OPTIONS.includes(current)) return PCT_OPTIONS;
+  return [...PCT_OPTIONS, current].sort((a, b) => parseFloat(a.replace(",", ".")) - parseFloat(b.replace(",", ".")));
+}
 
 function detectLoadMode(load: string): LoadMode | null {
   if (!load || load === "-") return null; // no explicit value set
@@ -2254,7 +2260,7 @@ function LoadInput({
       </div>
       {mode === "pct" ? (
         <select className="input text-xs text-center" value={displayValue} onChange={e => onChange(e.target.value)}>
-          {PCT_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+          {pctOptionsFor(displayValue).map(o => <option key={o} value={o}>{o}</option>)}
         </select>
       ) : mode === "rpe" ? (
         <select className="input text-xs text-center" value={displayValue} onChange={e => onChange(e.target.value)}>
@@ -2281,7 +2287,7 @@ function SubgroupLabel({ label, color }: { label: string; color: string }) {
 }
 
 function calcKgFromPct(pctStr: string, maxKg: number): string {
-  const pct = parseFloat(pctStr.replace("%", "").trim());
+  const pct = parseFloat(pctStr.replace("%", "").replace(",", ".").trim());
   if (isNaN(pct) || pct <= 0) return "—";
   const kg = (pct / 100) * maxKg;
   return (Math.round(kg * 2) / 2).toFixed(1);
@@ -2381,6 +2387,10 @@ function OneRMHint({ exerciseName, load, maxes }: {
       </div>
     );
   }
+
+  // Back-off negativi (es. "-8%"): è una riduzione dal Top Set, non una percentuale del massimale → nessun kg
+  const singlePct = parseFloat(load.replace(",", "."));
+  if (!isNaN(singlePct) && singlePct <= 0) return null;
 
   // Single load
   if (max) {
@@ -3863,7 +3873,9 @@ export default function DayPage() {
       const t = load.trim();
       if (!t || t === "-") return "";
       if (t.includes("%")) {
-        const pct = parseFloat(t);
+        const pct = parseFloat(t.replace(",", "."));
+        // Back-off negativi (es. "-8%"): nessun kg calcolato
+        if (!isNaN(pct) && pct <= 0) return t;
         const max = isNaN(pct) ? null : resolveMax(exName);
         if (max != null) {
           const kg = Math.round((pct / 100) * max * 2) / 2;
