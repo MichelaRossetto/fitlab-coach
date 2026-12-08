@@ -1617,8 +1617,8 @@ export default function ClientPage() {
         {/* Banner chiusura studio */}
         {isClientView && (() => {
           const today = new Date(); today.setHours(0,0,0,0);
-          const closeDate = new Date("2026-10-05T00:00:00");
-          if (today > closeDate) return null;
+          const bannerEnd = new Date("2027-01-06T00:00:00");
+          if (today > bannerEnd) return null;
           return (
             <div className="rounded-2xl px-4 py-3 flex items-center gap-3 bg-yellow-500/10 border border-yellow-400/40 dark:bg-yellow-500/15">
               <div className="shrink-0 w-8 h-8 rounded-xl flex items-center justify-center bg-yellow-500/15">
@@ -1627,7 +1627,7 @@ export default function ClientPage() {
                 </svg>
               </div>
               <p className="flex-1 text-sm font-medium text-yellow-600 dark:text-yellow-400">
-                Si avvisa la gentile clientela che lo studio resterà chiuso lunedì 5 ottobre per il Santo Patrono.
+                Si avvisa la gentile clientela che lo studio resterà chiuso il 24 e 25 dicembre e dal 31 dicembre al 6 gennaio per le festività natalizie.
               </p>
             </div>
           );
